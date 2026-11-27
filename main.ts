@@ -2,8 +2,13 @@
 // Copies game/ and screenshots/ to /output (or $MAKEFUN_OUTPUT_DIR) and writes /output/dossier.json.
 
 import { cpSync, mkdirSync, existsSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
+
+// Paths are relative to this script, not the process working directory:
+// the grader runs `node /bot/main.ts` from an arbitrary cwd.
+const here = dirname(fileURLToPath(import.meta.url));
 
 const outputDir = process.env.MAKEFUN_OUTPUT_DIR || '/output';
 mkdirSync(outputDir, { recursive: true });
@@ -11,14 +16,14 @@ mkdirSync(outputDir, { recursive: true });
 console.log(`Building dossier for GOBBLE DASH into ${outputDir}...`);
 
 // Copy game/ and screenshots/ if they exist
-const gameSrc = resolve('./game');
+const gameSrc = resolve(here, 'game');
 const gameDest = resolve(outputDir, 'game');
 if (existsSync(gameSrc)) {
   cpSync(gameSrc, gameDest, { recursive: true });
   console.log('Copied game/ to output.');
 }
 
-const shotsSrc = resolve('./screenshots');
+const shotsSrc = resolve(here, 'screenshots');
 const shotsDest = resolve(outputDir, 'screenshots');
 if (existsSync(shotsSrc)) {
   cpSync(shotsSrc, shotsDest, { recursive: true });
